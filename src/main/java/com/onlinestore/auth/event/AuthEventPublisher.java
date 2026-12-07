@@ -1,0 +1,35 @@
+package com.onlinestore.auth.event;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class AuthEventPublisher {
+
+    private static final String USER_REGISTERED_TOPIC = "user-registered";
+
+    private final KafkaTemplate<String, UserRegisteredEvent> kafkaTemplate;
+
+    @TransactionalEventListener
+    public void publishUserRegistered(UserRegisteredEvent event) {
+        try {
+            kafkaTemplate.send(USER_REGISTERED_TOPIC, String.valueOf(event.userId()), event)
+                    .whenComplete((result, ex) -> {
+                        if (ex != null) {
+                            log.error("Failed to publish UserRegisteredEvent for userId={}",
+                                    event.userId(), ex);
+                        } else {
+                            log.debug("Published UserRegisteredEvent for userId={}",
+                                    event.userId());
+                        }
+                    });
+        } catch (RuntimeException ex) {
+            log.error("Failed to publish UserRegisteredEvent for userId={}", event.userId(), ex);
+        }
+    }
+}
