@@ -4,6 +4,7 @@ plugins {
     checkstyle
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.spring.dependency.management)
+    alias(libs.plugins.sonarqube)
 }
 
 group = "com.onlinestore"
@@ -78,5 +79,17 @@ tasks.jacocoTestReport {
     reports {
         xml.required = true   // machine-readable, for SonarCloud
         html.required = true  // human-readable, open in a browser
+    }
+}
+
+sonar {
+    properties {
+        property("sonar.host.url", "https://sonarcloud.io")
+        property("sonar.organization", "ostrozhynskanoksana")
+        property("sonar.projectKey", "OstrozhynskanOksana_OS-auth-service")
+        property(
+            "sonar.coverage.jacoco.xmlReportPaths",
+            layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml").get().asFile.path
+        )
     }
 }
