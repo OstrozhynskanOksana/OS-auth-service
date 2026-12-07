@@ -1,0 +1,68 @@
+package com.onlinestore.auth.config;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.onlinestore.auth.controller.AuthController;
+import com.onlinestore.auth.dto.AuthDtoResponse;
+import com.onlinestore.auth.security.Oauth2LoginSuccessHandler;
+import com.onlinestore.auth.service.AuthService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(AuthController.class)
+@Import(SecurityConfig.class)
+@TestPropertySource(properties = {
+    "spring.security.oauth2.client.registration.google.client-id=test-client-id",
+    "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"
+})
+class SecurityConfigTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+    @MockitoBean
+    private AuthService authService;
+    @MockitoBean
+    private Oauth2LoginSuccessHandler successHandler;
+
+    @Test
+    void authEndpointsArePublicAndNeedNoCsrfToken() throws Exception {
+        when(authService.login(any())).thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
+
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"user@example.com\",\"password\":\"password123\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void otherEndpointsReturnUnauthorized() throws Exception {
+        mockMvc.perform(get("/users/me"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void googleLoginRedirectsToGoogle() throws Exception {
+        mockMvc.perform(get("/oauth2/authorization/google"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("https://accounts.google.com/**"));
+    }
+
+    @Test
+    void failedGoogleLoginReturnsUnauthorized() throws Exception {
+        mockMvc.perform(get("/login/oauth2/code/google")
+                        .param("code", "code")
+                        .param("state", "state"))
+                .andExpect(status().isUnauthorized());
+    }
+}

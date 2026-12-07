@@ -1,0 +1,155 @@
+package com.onlinestore.auth.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.onlinestore.auth.dto.AuthDtoResponse;
+import com.onlinestore.auth.dto.LoginDtoRequest;
+import com.onlinestore.auth.dto.RegisterDtoRequest;
+import com.onlinestore.auth.entity.AuthProvider;
+import com.onlinestore.auth.entity.Role;
+import com.onlinestore.auth.entity.UserEntity;
+import com.onlinestore.auth.event.UserRegisteredEvent;
+import com.onlinestore.auth.exception.EmailAlreadyExistsException;
+import com.onlinestore.auth.exception.InvalidCredentialsException;
+import com.onlinestore.auth.repository.UserRepository;
+import com.onlinestore.auth.security.JwtService;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+@ExtendWith(MockitoExtension.class)
+class AuthServiceTest {
+
+    private static final String EMAIL = "user@example.com";
+    private static final String PASSWORD = "password123";
+
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private PasswordEncoder passwordEncoder;
+    @Mock
+    private JwtService jwtService;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+    @InjectMocks
+    private AuthService authService;
+
+    @Test
+    void registerSavesUserAndPublishesEvent() {
+        when(passwordEncoder.encode(PASSWORD)).thenReturn("hash");
+        when(userRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(jwtService.generateToken(any())).thenReturn("jwt");
+
+        AuthDtoResponse response =
+                authService.register(new RegisterDtoRequest("User@Example.com", PASSWORD));
+
+        assertThat(response).isEqualTo(new AuthDtoResponse(EMAIL, "jwt"));
+        ArgumentCaptor<UserEntity> saved = ArgumentCaptor.forClass(UserEntity.class);
+        verify(userRepository).save(saved.capture());
+        assertThat(saved.getValue().getEmail()).isEqualTo(EMAIL);
+        assertThat(saved.getValue().getPassword()).isEqualTo("hash");
+        assertThat(saved.getValue().getRole()).isEqualTo(Role.USER);
+        assertThat(saved.getValue().getProvider()).isEqualTo(AuthProvider.LOCAL);
+        verify(eventPublisher).publishEvent(any(UserRegisteredEvent.class));
+    }
+
+    @Test
+    void registerRejectsExistingEmail() {
+        when(userRepository.existsByEmail(EMAIL)).thenReturn(true);
+        RegisterDtoRequest request = new RegisterDtoRequest(EMAIL, PASSWORD);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(EmailAlreadyExistsException.class);
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void registerRejectsConcurrentDuplicate() {
+        when(userRepository.save(any()))
+                .thenThrow(new DataIntegrityViolationException("duplicate"));
+        RegisterDtoRequest request = new RegisterDtoRequest(EMAIL, PASSWORD);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(EmailAlreadyExistsException.class);
+        verify(eventPublisher, never()).publishEvent(any(UserRegisteredEvent.class));
+    }
+
+    @Test
+    void loginReturnsToken() {
+        UserEntity user = user("hash");
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches(PASSWORD, "hash")).thenReturn(true);
+        when(jwtService.generateToken(user)).thenReturn("jwt");
+
+        AuthDtoResponse response =
+                authService.login(new LoginDtoRequest("USER@example.com", PASSWORD));
+
+        assertThat(response).isEqualTo(new AuthDtoResponse(EMAIL, "jwt"));
+    }
+
+    @Test
+    void loginRejectsWrongPassword() {
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user("hash")));
+        LoginDtoRequest request = new LoginDtoRequest(EMAIL, PASSWORD);
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void loginRejectsUnknownEmail() {
+        LoginDtoRequest request = new LoginDtoRequest(EMAIL, PASSWORD);
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void googleLoginReturnsExistingUser() {
+        UserEntity user = user(null);
+        when(userRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, "google-id"))
+                .thenReturn(Optional.of(user));
+
+        assertThat(authService.processOauth2User(EMAIL, "google-id")).isSameAs(user);
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void googleLoginRegistersNewUser() {
+        when(userRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+        UserEntity user = authService.processOauth2User("User@Example.com", "google-id");
+
+        assertThat(user.getEmail()).isEqualTo(EMAIL);
+        assertThat(user.getProvider()).isEqualTo(AuthProvider.GOOGLE);
+        assertThat(user.getProviderId()).isEqualTo("google-id");
+        verify(eventPublisher).publishEvent(any(UserRegisteredEvent.class));
+    }
+
+    @Test
+    void googleLoginDoesNotTakeOverLocalAccount() {
+        when(userRepository.existsByEmail(EMAIL)).thenReturn(true);
+
+        assertThatThrownBy(() -> authService.processOauth2User(EMAIL, "google-id"))
+                .isInstanceOf(EmailAlreadyExistsException.class);
+    }
+
+    private static UserEntity user(String password) {
+        UserEntity user = new UserEntity();
+        user.setEmail(EMAIL);
+        user.setPassword(password);
+        return user;
+    }
+}
