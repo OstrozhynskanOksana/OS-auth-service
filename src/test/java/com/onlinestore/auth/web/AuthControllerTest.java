@@ -56,7 +56,7 @@ class AuthControllerTest {
 
         send("/auth/register", VALID_BODY)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.status").value(409));
+                .andExpect(jsonPath("$.status").value("CONFLICT"));
     }
 
     @Test
@@ -89,7 +89,7 @@ class AuthControllerTest {
     void malformedJsonReturnsBadRequest() throws Exception {
         send("/auth/login", "{bad")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400));
+                .andExpect(jsonPath("$.status").value("BAD_REQUEST"));
     }
 
     private ResultActions send(String path, String body) throws Exception {
