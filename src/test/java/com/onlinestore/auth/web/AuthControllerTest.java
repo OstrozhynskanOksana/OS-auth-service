@@ -1,4 +1,4 @@
-package com.onlinestore.auth.controller;
+package com.onlinestore.auth.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -6,11 +6,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.onlinestore.auth.dto.AuthDtoResponse;
-import com.onlinestore.auth.exception.EmailAlreadyExistsException;
-import com.onlinestore.auth.exception.GlobalExceptionHandler;
-import com.onlinestore.auth.exception.InvalidCredentialsException;
 import com.onlinestore.auth.service.AuthService;
+import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
+import com.onlinestore.auth.service.exceptions.InvalidCredentialsException;
+import com.onlinestore.auth.web.dto.AuthDtoResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,8 +1,8 @@
-package com.onlinestore.auth.security;
+package com.onlinestore.auth.service.security;
 
-import com.onlinestore.auth.dto.AuthDtoResponse;
-import com.onlinestore.auth.entity.UserEntity;
-import com.onlinestore.auth.exception.EmailAlreadyExistsException;
+import com.onlinestore.auth.web.dto.AuthDtoResponse;
+import com.onlinestore.auth.data.entity.UserEntity;
+import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
 import com.onlinestore.auth.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

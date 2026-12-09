@@ -1,4 +1,4 @@
-package com.onlinestore.auth.dto;
+package com.onlinestore.auth.web.dto;
 
 import java.time.Instant;
 

@@ -1,6 +1,8 @@
-package com.onlinestore.auth.exception;
+package com.onlinestore.auth.web;
 
-import com.onlinestore.auth.dto.ErrorResponse;
+import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
+import com.onlinestore.auth.service.exceptions.InvalidCredentialsException;
+import com.onlinestore.auth.web.dto.ErrorResponse;
 import java.time.Instant;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;

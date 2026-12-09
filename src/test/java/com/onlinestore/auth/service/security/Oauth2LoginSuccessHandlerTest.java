@@ -1,12 +1,12 @@
-package com.onlinestore.auth.security;
+package com.onlinestore.auth.service.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.onlinestore.auth.entity.UserEntity;
-import com.onlinestore.auth.exception.EmailAlreadyExistsException;
+import com.onlinestore.auth.data.entity.UserEntity;
 import com.onlinestore.auth.service.AuthService;
+import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;

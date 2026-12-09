@@ -1,15 +1,15 @@
 package com.onlinestore.auth.service;
 
-import com.onlinestore.auth.dto.AuthDtoResponse;
-import com.onlinestore.auth.dto.LoginDtoRequest;
-import com.onlinestore.auth.dto.RegisterDtoRequest;
-import com.onlinestore.auth.entity.AuthProvider;
-import com.onlinestore.auth.entity.UserEntity;
-import com.onlinestore.auth.event.UserRegisteredEvent;
-import com.onlinestore.auth.exception.EmailAlreadyExistsException;
-import com.onlinestore.auth.exception.InvalidCredentialsException;
-import com.onlinestore.auth.repository.UserRepository;
-import com.onlinestore.auth.security.JwtService;
+import com.onlinestore.auth.web.dto.AuthDtoResponse;
+import com.onlinestore.auth.web.dto.LoginDtoRequest;
+import com.onlinestore.auth.web.dto.RegisterDtoRequest;
+import com.onlinestore.auth.data.entity.AuthProvider;
+import com.onlinestore.auth.data.entity.UserEntity;
+import com.onlinestore.auth.service.event.UserRegisteredEvent;
+import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
+import com.onlinestore.auth.service.exceptions.InvalidCredentialsException;
+import com.onlinestore.auth.data.UserRepository;
+import com.onlinestore.auth.service.security.JwtService;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

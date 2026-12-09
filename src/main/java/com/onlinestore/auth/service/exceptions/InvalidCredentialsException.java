@@ -1,4 +1,4 @@
-package com.onlinestore.auth.exception;
+package com.onlinestore.auth.service.exceptions;
 
 public class InvalidCredentialsException extends RuntimeException {
 

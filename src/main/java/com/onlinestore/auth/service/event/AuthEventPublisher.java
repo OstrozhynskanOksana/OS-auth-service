@@ -1,4 +1,4 @@
-package com.onlinestore.auth.event;
+package com.onlinestore.auth.service.event;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,4 +1,4 @@
-package com.onlinestore.auth.entity;
+package com.onlinestore.auth.data.entity;
 
 public enum MembershipTier {
     REGULAR,

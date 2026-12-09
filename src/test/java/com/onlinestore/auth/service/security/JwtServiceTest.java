@@ -1,10 +1,11 @@
-package com.onlinestore.auth.security;
+package com.onlinestore.auth.service.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.onlinestore.auth.entity.MembershipTier;
-import com.onlinestore.auth.entity.Role;
-import com.onlinestore.auth.entity.UserEntity;
+import com.onlinestore.auth.data.entity.MembershipTier;
+import com.onlinestore.auth.data.entity.Role;
+import com.onlinestore.auth.data.entity.UserEntity;
+import com.onlinestore.auth.service.security.JwtService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Encoders;

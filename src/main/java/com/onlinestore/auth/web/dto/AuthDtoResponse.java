@@ -1,4 +1,4 @@
-package com.onlinestore.auth.dto;
+package com.onlinestore.auth.web.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

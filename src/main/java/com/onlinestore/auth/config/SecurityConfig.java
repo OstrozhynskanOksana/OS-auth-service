@@ -1,6 +1,6 @@
 package com.onlinestore.auth.config;
 
-import com.onlinestore.auth.security.Oauth2LoginSuccessHandler;
+import com.onlinestore.auth.service.security.Oauth2LoginSuccessHandler;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;

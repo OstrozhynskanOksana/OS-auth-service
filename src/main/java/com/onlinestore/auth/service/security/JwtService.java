@@ -1,6 +1,6 @@
-package com.onlinestore.auth.security;
+package com.onlinestore.auth.service.security;
 
-import com.onlinestore.auth.entity.UserEntity;
+import com.onlinestore.auth.data.entity.UserEntity;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;

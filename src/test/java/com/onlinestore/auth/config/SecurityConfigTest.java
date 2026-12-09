@@ -7,9 +7,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.onlinestore.auth.controller.AuthController;
-import com.onlinestore.auth.dto.AuthDtoResponse;
-import com.onlinestore.auth.security.Oauth2LoginSuccessHandler;
+import com.onlinestore.auth.web.AuthController;
+import com.onlinestore.auth.web.dto.AuthDtoResponse;
+import com.onlinestore.auth.service.security.Oauth2LoginSuccessHandler;
 import com.onlinestore.auth.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
