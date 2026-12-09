@@ -31,7 +31,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleMalformedBody(
             HttpMessageNotReadableException exception) {
-        log.debug("Malformed request body: {}", exception.getMessage());
+        log.warn("Malformed request body: {}", exception.getMessage());
         return build(HttpStatus.BAD_REQUEST, "Malformed request body");
     }
 
@@ -41,11 +41,12 @@ public class GlobalExceptionHandler {
         String message = exception.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining("; "));
+        log.warn("Validation failed: {}", message);
         return build(HttpStatus.BAD_REQUEST, message);
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
         return ResponseEntity.status(status)
-                .body(new ErrorResponse(status.value(), message, Instant.now()));
+                .body(new ErrorResponse(status, message, Instant.now()));
     }
 }
