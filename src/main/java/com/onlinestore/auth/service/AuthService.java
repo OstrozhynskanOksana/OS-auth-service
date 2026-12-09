@@ -75,7 +75,7 @@ public class AuthService {
 
     private UserEntity saveNewUser(UserEntity entity) {
         if (userRepository.existsByEmail(entity.getEmail())) {
-            log.info("Registration rejected: email already exists, provider={}",
+            log.warn("Registration rejected: email already exists, provider={}",
                     entity.getProvider());
             throw new EmailAlreadyExistsException(entity.getEmail());
         }

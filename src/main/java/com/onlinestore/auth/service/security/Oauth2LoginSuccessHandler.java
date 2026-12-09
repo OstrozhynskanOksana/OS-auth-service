@@ -50,7 +50,7 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                     response.getOutputStream(),
                     new AuthDtoResponse(user.getEmail(), jwt));
         } catch (EmailAlreadyExistsException ex) {
-            log.info("OAuth2 login rejected: email already registered with another provider, "
+            log.warn("OAuth2 login rejected: email already registered with another provider, "
                     + "providerId={}", oauth2User.getName());
             response.sendError(HttpServletResponse.SC_CONFLICT);
         }
