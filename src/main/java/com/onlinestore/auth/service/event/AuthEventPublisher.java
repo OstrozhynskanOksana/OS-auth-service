@@ -19,17 +19,18 @@ public class AuthEventPublisher {
     public void publishUserRegistered(UserRegisteredEvent event) {
         try {
             kafkaTemplate.send(USER_REGISTERED_TOPIC, String.valueOf(event.userId()), event)
-                    .whenComplete((result, ex) -> {
-                        if (ex != null) {
+                    .whenComplete((result, exception) -> {
+                        if (exception != null) {
                             log.error("Failed to publish UserRegisteredEvent for userId={}",
-                                    event.userId(), ex);
+                                    event.userId(), exception);
                         } else {
                             log.debug("Published UserRegisteredEvent for userId={}",
                                     event.userId());
                         }
                     });
-        } catch (RuntimeException ex) {
-            log.error("Failed to publish UserRegisteredEvent for userId={}", event.userId(), ex);
+        } catch (RuntimeException runtimeException) {
+            log.error("Failed to publish UserRegisteredEvent for userId={}",
+                    event.userId(), runtimeException);
         }
     }
 }

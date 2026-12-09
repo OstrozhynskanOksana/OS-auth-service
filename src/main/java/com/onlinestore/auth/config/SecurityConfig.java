@@ -28,12 +28,12 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**", "/error", "/actuator/health/**",
                                 "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
                         .anyRequest().authenticated())
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(
+                .exceptionHandling(handling -> handling.authenticationEntryPoint(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .oauth2Login(oauth -> oauth
                         .successHandler(successHandler)
-                        .failureHandler((request, response, ex) -> {
-                            log.warn("OAuth2 login failed: {}", ex.getMessage());
+                        .failureHandler((request, response, exception) -> {
+                            log.warn("OAuth2 login failed: {}", exception.getMessage());
                             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
                         }))
                 .build();

@@ -1,15 +1,15 @@
 package com.onlinestore.auth.service;
 
-import com.onlinestore.auth.web.dto.AuthDtoResponse;
-import com.onlinestore.auth.web.dto.LoginDtoRequest;
-import com.onlinestore.auth.web.dto.RegisterDtoRequest;
+import com.onlinestore.auth.data.UserRepository;
 import com.onlinestore.auth.data.entity.AuthProvider;
 import com.onlinestore.auth.data.entity.UserEntity;
 import com.onlinestore.auth.service.event.UserRegisteredEvent;
 import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
 import com.onlinestore.auth.service.exceptions.InvalidCredentialsException;
-import com.onlinestore.auth.data.UserRepository;
 import com.onlinestore.auth.service.security.JwtService;
+import com.onlinestore.auth.web.dto.AuthDtoResponse;
+import com.onlinestore.auth.web.dto.LoginDtoRequest;
+import com.onlinestore.auth.web.dto.RegisterDtoRequest;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -90,9 +90,9 @@ public class AuthService {
             log.info("User registered: userId={}, provider={}",
                     saved.getId(), saved.getProvider());
             return saved;
-        } catch (DataIntegrityViolationException ex) {
+        } catch (DataIntegrityViolationException exception) {
             log.warn("Registration rejected: unique constraint violated, provider={}",
-                    entity.getProvider(), ex);
+                    entity.getProvider(), exception);
             throw new EmailAlreadyExistsException(entity.getEmail());
         }
     }

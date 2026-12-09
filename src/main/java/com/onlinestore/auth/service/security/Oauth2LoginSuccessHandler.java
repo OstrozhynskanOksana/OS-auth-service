@@ -1,9 +1,9 @@
 package com.onlinestore.auth.service.security;
 
-import com.onlinestore.auth.web.dto.AuthDtoResponse;
 import com.onlinestore.auth.data.entity.UserEntity;
-import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
 import com.onlinestore.auth.service.AuthService;
+import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
+import com.onlinestore.auth.web.dto.AuthDtoResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -49,7 +49,7 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
             jsonMapper.writeValue(
                     response.getOutputStream(),
                     new AuthDtoResponse(user.getEmail(), jwt));
-        } catch (EmailAlreadyExistsException ex) {
+        } catch (EmailAlreadyExistsException exception) {
             log.warn("OAuth2 login rejected: email already registered with another provider, "
                     + "providerId={}", oauth2User.getName());
             response.sendError(HttpServletResponse.SC_CONFLICT);

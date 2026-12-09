@@ -1,10 +1,10 @@
 package com.onlinestore.auth.web;
 
+import com.onlinestore.auth.service.AuthService;
 import com.onlinestore.auth.web.dto.AuthDtoResponse;
 import com.onlinestore.auth.web.dto.ErrorResponse;
 import com.onlinestore.auth.web.dto.LoginDtoRequest;
 import com.onlinestore.auth.web.dto.RegisterDtoRequest;
-import com.onlinestore.auth.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
