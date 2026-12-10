@@ -53,7 +53,7 @@ class AuthControllerTest {
     @Test
     void registerReturnsConflictForExistingEmail() throws Exception {
         when(authService.register(new RegisterDtoRequest("user@example.com", "Password123!")))
-                .thenThrow(new EmailAlreadyExistsException("user@example.com"));
+                .thenThrow(new EmailAlreadyExistsException());
 
         send("/auth/register", VALID_BODY)
                 .andExpect(status().isConflict())

@@ -53,7 +53,7 @@ class Oauth2LoginSuccessHandlerTest {
     @Test
     void reportsExistingEmail() throws IOException {
         when(authService.findOrRegisterOauth2User(EMAIL, "google-id"))
-                .thenThrow(new EmailAlreadyExistsException(EMAIL));
+                .thenThrow(new EmailAlreadyExistsException());
 
         assertThat(login(true).getStatus()).isEqualTo(409);
     }

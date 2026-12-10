@@ -1,5 +1,6 @@
 package com.onlinestore.auth.service;
 
+import com.onlinestore.auth.data.OutboxEventRepository;
 import com.onlinestore.auth.data.UserRepository;
 import com.onlinestore.auth.data.entity.AuthProvider;
 import com.onlinestore.auth.data.entity.UserEntity;
@@ -15,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +29,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final ApplicationEventPublisher eventPublisher;
+    private final OutboxEventRepository outboxEventRepository;
 
     @Transactional
     public AuthDtoResponse register(RegisterDtoRequest request) {
@@ -78,7 +79,7 @@ public class AuthService {
         if (userRepository.existsByEmail(entity.getEmail())) {
             log.warn("Registration rejected: email already exists, provider={}",
                     entity.getProvider());
-            throw new EmailAlreadyExistsException(entity.getEmail());
+            throw new EmailAlreadyExistsException();
         }
 
         try {
@@ -94,7 +95,7 @@ public class AuthService {
         } catch (DataIntegrityViolationException exception) {
             log.warn("Registration rejected: unique constraint violated, provider={}",
                     entity.getProvider(), exception);
-            throw new EmailAlreadyExistsException(entity.getEmail());
+            throw new EmailAlreadyExistsException();
         }
     }
 
