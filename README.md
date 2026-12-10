@@ -53,6 +53,7 @@ Copy `.env.example` to `.env` in the project root and fill in all values:
 | `AUTH_DB_URL` | Locally `jdbc:postgresql://localhost:5432/auth_db` |
 | `AUTH_DB_USERNAME` | Locally `onlinestore` |
 | `AUTH_DB_PASSWORD` | Locally `onlinestore` |
+| `KAFKA_BOOTSTRAP_SERVERS` | Kafka broker address `localhost:9092` |
 
 In Google Cloud Console, add the redirect URI `http://localhost:8081/login/oauth2/code/google`.
 
