@@ -1,6 +1,7 @@
 package com.onlinestore.auth.web.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.onlinestore.auth.web.annotation.ValidPassword;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
@@ -14,10 +15,11 @@ public record RegisterDtoRequest(@Schema(example = "user@example.com")
                                  @Size(max = 255, message = "must be at most 255 characters")
                                  String email,
 
-                                 @Schema(description = "At least 8 characters, at most 72 bytes",
-                                         example = "password123")
-                                 @NotBlank(message = "must not be blank")
-                                 @Size(min = 8, message = "must be at least 8 characters")
+                                 @Schema(description = "At least 8 characters, at most 72 bytes; "
+                                         + "must contain a digit, a lowercase and an uppercase "
+                                         + "letter and a special character",
+                                         example = "Password123!")
+                                 @ValidPassword
                                  String password) {
 
     @JsonIgnore

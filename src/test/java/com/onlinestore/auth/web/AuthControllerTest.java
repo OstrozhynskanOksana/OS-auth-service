@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -26,7 +25,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class AuthControllerTest {
 
     private static final String VALID_BODY =
-            "{\"email\":\"user@example.com\",\"password\":\"password123\"}";
+            "{\"email\":\"user@example.com\",\"password\":\"Password123!\"}";
 
     @Mock
     private AuthService authService;
@@ -42,7 +41,7 @@ class AuthControllerTest {
 
     @Test
     void registerReturnsCreated() throws Exception {
-        when(authService.register(new RegisterDtoRequest("user@example.com", "password123")))
+        when(authService.register(new RegisterDtoRequest("user@example.com", "Password123!")))
                 .thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
 
         send("/auth/register", VALID_BODY)
@@ -53,7 +52,7 @@ class AuthControllerTest {
 
     @Test
     void registerReturnsConflictForExistingEmail() throws Exception {
-        when(authService.register(new RegisterDtoRequest("user@example.com", "password123")))
+        when(authService.register(new RegisterDtoRequest("user@example.com", "Password123!")))
                 .thenThrow(new EmailAlreadyExistsException("user@example.com"));
 
         send("/auth/register", VALID_BODY)
@@ -63,14 +62,14 @@ class AuthControllerTest {
 
     @Test
     void registerReturnsBadRequestForInvalidBody() throws Exception {
-        send("/auth/register", "{\"email\":\"wrong\",\"password\":\"password123\"}")
+        send("/auth/register", "{\"email\":\"wrong\",\"password\":\"Password123!\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("email: must be a valid email"));
     }
 
     @Test
     void loginReturnsToken() throws Exception {
-        when(authService.login(new LoginDtoRequest("user@example.com", "password123")))
+        when(authService.login(new LoginDtoRequest("user@example.com", "Password123!")))
                 .thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
 
         send("/auth/login", VALID_BODY)
@@ -80,7 +79,7 @@ class AuthControllerTest {
 
     @Test
     void loginReturnsUnauthorizedForBadCredentials() throws Exception {
-        when(authService.login(new LoginDtoRequest("user@example.com", "password123")))
+        when(authService.login(new LoginDtoRequest("user@example.com", "Password123!")))
                 .thenThrow(new InvalidCredentialsException());
 
         send("/auth/login", VALID_BODY)
