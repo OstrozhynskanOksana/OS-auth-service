@@ -122,7 +122,7 @@ class AuthServiceTest {
         when(userRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, "google-id"))
                 .thenReturn(Optional.of(user));
 
-        assertThat(authService.processOauth2User(EMAIL, "google-id")).isSameAs(user);
+        assertThat(authService.findOrRegisterOauth2User(EMAIL, "google-id")).isSameAs(user);
         verify(userRepository, never()).save(any());
     }
 
@@ -130,7 +130,7 @@ class AuthServiceTest {
     void googleLoginRegistersNewUser() {
         when(userRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
-        UserEntity user = authService.processOauth2User("User@Example.com", "google-id");
+        UserEntity user = authService.findOrRegisterOauth2User("User@Example.com", "google-id");
 
         assertThat(user.getEmail()).isEqualTo(EMAIL);
         assertThat(user.getProvider()).isEqualTo(AuthProvider.GOOGLE);
@@ -142,7 +142,7 @@ class AuthServiceTest {
     void googleLoginDoesNotTakeOverLocalAccount() {
         when(userRepository.existsByEmail(EMAIL)).thenReturn(true);
 
-        assertThatThrownBy(() -> authService.processOauth2User(EMAIL, "google-id"))
+        assertThatThrownBy(() -> authService.findOrRegisterOauth2User(EMAIL, "google-id"))
                 .isInstanceOf(EmailAlreadyExistsException.class);
     }
 

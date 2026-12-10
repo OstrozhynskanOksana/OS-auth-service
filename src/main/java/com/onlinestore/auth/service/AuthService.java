@@ -36,7 +36,7 @@ public class AuthService {
         entity.setEmail(normalizeEmail(request.email()));
         entity.setPassword(passwordEncoder.encode(request.password()));
 
-        UserEntity saved = saveNewUser(entity);
+        UserEntity saved = saveAndPublishNewUser(entity);
 
         return new AuthDtoResponse(saved.getEmail(), jwtService.generateToken(saved));
     }
@@ -60,7 +60,7 @@ public class AuthService {
     }
 
     @Transactional
-    public UserEntity processOauth2User(String email, String providerId) {
+    public UserEntity findOrRegisterOauth2User(String email, String providerId) {
         return userRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, providerId)
                 .orElseGet(() -> registerOauth2User(email, providerId));
     }
@@ -71,10 +71,10 @@ public class AuthService {
         entity.setProvider(AuthProvider.GOOGLE);
         entity.setProviderId(providerId);
 
-        return saveNewUser(entity);
+        return saveAndPublishNewUser(entity);
     }
 
-    private UserEntity saveNewUser(UserEntity entity) {
+    private UserEntity saveAndPublishNewUser(UserEntity entity) {
         if (userRepository.existsByEmail(entity.getEmail())) {
             log.warn("Registration rejected: email already exists, provider={}",
                     entity.getProvider());

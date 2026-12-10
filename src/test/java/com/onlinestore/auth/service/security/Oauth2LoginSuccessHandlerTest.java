@@ -34,7 +34,7 @@ class Oauth2LoginSuccessHandlerTest {
     void returnsToken() throws IOException {
         UserEntity user = new UserEntity();
         user.setEmail(EMAIL);
-        when(authService.processOauth2User(EMAIL, "google-id")).thenReturn(user);
+        when(authService.findOrRegisterOauth2User(EMAIL, "google-id")).thenReturn(user);
         when(jwtService.generateToken(user)).thenReturn("jwt");
 
         MockHttpServletResponse response = login(true);
@@ -52,7 +52,7 @@ class Oauth2LoginSuccessHandlerTest {
 
     @Test
     void reportsExistingEmail() throws IOException {
-        when(authService.processOauth2User(EMAIL, "google-id"))
+        when(authService.findOrRegisterOauth2User(EMAIL, "google-id"))
                 .thenThrow(new EmailAlreadyExistsException(EMAIL));
 
         assertThat(login(true).getStatus()).isEqualTo(409);

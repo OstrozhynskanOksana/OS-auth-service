@@ -41,7 +41,7 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         }
 
         try {
-            UserEntity user = authService.processOauth2User(email, oauth2User.getName());
+            UserEntity user = authService.findOrRegisterOauth2User(email, oauth2User.getName());
             String jwt = jwtService.generateToken(user);
             log.info("OAuth2 login succeeded: userId={}", user.getId());
 
