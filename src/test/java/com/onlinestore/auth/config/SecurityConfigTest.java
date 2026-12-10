@@ -11,6 +11,7 @@ import com.onlinestore.auth.service.AuthService;
 import com.onlinestore.auth.service.security.Oauth2LoginSuccessHandler;
 import com.onlinestore.auth.web.AuthController;
 import com.onlinestore.auth.web.dto.AuthDtoResponse;
+import com.onlinestore.auth.web.dto.LoginDtoRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -37,7 +38,8 @@ class SecurityConfigTest {
 
     @Test
     void authEndpointsArePublicAndNeedNoCsrfToken() throws Exception {
-        when(authService.login(any())).thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
+        when(authService.login(new LoginDtoRequest("user@example.com", "password123")))
+                .thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

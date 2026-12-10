@@ -10,6 +10,8 @@ import com.onlinestore.auth.service.AuthService;
 import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
 import com.onlinestore.auth.service.exceptions.InvalidCredentialsException;
 import com.onlinestore.auth.web.dto.AuthDtoResponse;
+import com.onlinestore.auth.web.dto.LoginDtoRequest;
+import com.onlinestore.auth.web.dto.RegisterDtoRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,7 +42,7 @@ class AuthControllerTest {
 
     @Test
     void registerReturnsCreated() throws Exception {
-        when(authService.register(any()))
+        when(authService.register(new RegisterDtoRequest("user@example.com", "password123")))
                 .thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
 
         send("/auth/register", VALID_BODY)
@@ -51,7 +53,7 @@ class AuthControllerTest {
 
     @Test
     void registerReturnsConflictForExistingEmail() throws Exception {
-        when(authService.register(any()))
+        when(authService.register(new RegisterDtoRequest("user@example.com", "password123")))
                 .thenThrow(new EmailAlreadyExistsException("user@example.com"));
 
         send("/auth/register", VALID_BODY)
@@ -68,7 +70,7 @@ class AuthControllerTest {
 
     @Test
     void loginReturnsToken() throws Exception {
-        when(authService.login(any()))
+        when(authService.login(new LoginDtoRequest("user@example.com", "password123")))
                 .thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
 
         send("/auth/login", VALID_BODY)
@@ -78,7 +80,8 @@ class AuthControllerTest {
 
     @Test
     void loginReturnsUnauthorizedForBadCredentials() throws Exception {
-        when(authService.login(any())).thenThrow(new InvalidCredentialsException());
+        when(authService.login(new LoginDtoRequest("user@example.com", "password123")))
+                .thenThrow(new InvalidCredentialsException());
 
         send("/auth/login", VALID_BODY)
                 .andExpect(status().isUnauthorized())
