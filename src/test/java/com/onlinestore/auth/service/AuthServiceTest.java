@@ -111,7 +111,7 @@ class AuthServiceTest {
     @Test
     void loginRejectsUnknownEmail() {
         LoginDtoRequest request = new LoginDtoRequest(EMAIL, PASSWORD);
-
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> authService.login(request))
                 .isInstanceOf(InvalidCredentialsException.class);
     }
