@@ -1,6 +1,6 @@
 package com.onlinestore.auth.web.dto;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -16,34 +16,60 @@ class RegisterDtoRequestTest {
             "123aaaaaaaaaa", "1ab", "b&Aaaaaaaaaaa", "&^(aaaaaaa)");
     private static final List<String> GOOD_PASSWORD = List.of("1Aa&sdfghjk", "Password45#");
 
+    private static final List<String> BAD_EMAIL = List.of(
+            "123@.", "", "@gmail.com", "email.c", "email@gmail.c");
+    private static final List<String> GOOD_EMAIL = List.of(
+            "email@gmail.com", "validatedEmail@gmail.com");
+
     @ParameterizedTest
     @FieldSource("BAD_PASSWORD")
     @NullAndEmptySource
     void rejectBadPassword(String password) {
-        assertThat(isValid(password)).isFalse();
+        assertThat(isValidPassword(password)).isFalse();
     }
 
     @ParameterizedTest
     @FieldSource("GOOD_PASSWORD")
     void acceptGoodPassword(String password) {
-        assertThat(isValid(password)).isTrue();
+        assertThat(isValidPassword(password)).isTrue();
+    }
+
+    @ParameterizedTest
+    @FieldSource("BAD_EMAIL")
+    @NullAndEmptySource
+    void rejectBadEmail(String email) {
+        assertThat(isValidEmail(email)).isFalse();
+    }
+
+    @ParameterizedTest
+    @FieldSource("GOOD_EMAIL")
+    void acceptGoodEmail(String email) {
+        assertThat(isValidEmail(email)).isTrue();
     }
 
     @Test
     void acceptsPasswordOf72Bytes() {
-        assertThat(isValid("Aa1!" + "a".repeat(68))).isTrue();
+        assertThat(isValidPassword("Aa1!" + "a".repeat(68))).isTrue();
     }
 
     @Test
     void countsBytesInsteadOfCharacters() {
         // 39 characters, but 74 bytes in UTF-8
-        assertThat(isValid("Aa1!" + "я".repeat(35))).isFalse();
+        assertThat(isValidPassword("Aa1!" + "я".repeat(35))).isFalse();
     }
 
-    private static boolean isValid(String password) {
+    private static boolean isValidPassword(String password) {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
             Validator validator = factory.getValidator();
             return validator.validate(new RegisterDtoRequest("user@example.com", password))
+                    .isEmpty();
+        }
+    }
+
+    private static boolean isValidEmail(String email) {
+        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+            Validator validator = factory.getValidator();
+            return validator.validate(new RegisterDtoRequest(email, "Password123!"))
                     .isEmpty();
         }
     }

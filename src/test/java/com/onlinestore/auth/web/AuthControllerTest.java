@@ -64,7 +64,7 @@ class AuthControllerTest {
     void registerReturnsBadRequestForInvalidBody() throws Exception {
         send("/auth/register", "{\"email\":\"wrong\",\"password\":\"Password123!\"}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("email: must be a valid email"));
+                .andExpect(jsonPath("$.message").value("email: Email is not valid"));
     }
 
     @Test
