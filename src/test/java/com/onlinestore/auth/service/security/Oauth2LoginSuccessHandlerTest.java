@@ -31,7 +31,7 @@ class Oauth2LoginSuccessHandlerTest {
     private JwtService jwtService;
 
     @Test
-    void returnsToken() throws IOException {
+    void onAuthenticationSuccess_whenEmailIsVerified_returnsOkWithToken() throws IOException {
         UserEntity user = new UserEntity();
         user.setEmail(EMAIL);
         when(authService.findOrRegisterOauth2User(EMAIL, "google-id")).thenReturn(user);
@@ -45,13 +45,13 @@ class Oauth2LoginSuccessHandlerTest {
     }
 
     @Test
-    void rejectsUnverifiedEmail() throws IOException {
+    void onAuthenticationSuccess_whenEmailIsNotVerified_returnsForbidden() throws IOException {
         assertThat(login(false).getStatus()).isEqualTo(403);
         verifyNoInteractions(authService);
     }
 
     @Test
-    void reportsExistingEmail() throws IOException {
+    void onAuthenticationSuccess_whenEmailIsTaken_returnsConflict() throws IOException {
         when(authService.findOrRegisterOauth2User(EMAIL, "google-id"))
                 .thenThrow(new EmailAlreadyExistsException());
 

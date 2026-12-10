@@ -24,36 +24,36 @@ class RegisterDtoRequestTest {
     @ParameterizedTest
     @FieldSource("BAD_PASSWORD")
     @NullAndEmptySource
-    void rejectBadPassword(String password) {
+    void validate_whenPasswordIsInvalid_returnsViolations(String password) {
         assertThat(isValidPassword(password)).isFalse();
     }
 
     @ParameterizedTest
     @FieldSource("GOOD_PASSWORD")
-    void acceptGoodPassword(String password) {
+    void validate_whenPasswordIsValid_returnsNoViolations(String password) {
         assertThat(isValidPassword(password)).isTrue();
     }
 
     @ParameterizedTest
     @FieldSource("BAD_EMAIL")
     @NullAndEmptySource
-    void rejectBadEmail(String email) {
+    void validate_whenEmailIsInvalid_returnsViolations(String email) {
         assertThat(isValidEmail(email)).isFalse();
     }
 
     @ParameterizedTest
     @FieldSource("GOOD_EMAIL")
-    void acceptGoodEmail(String email) {
+    void validate_whenEmailIsValid_returnsNoViolations(String email) {
         assertThat(isValidEmail(email)).isTrue();
     }
 
     @Test
-    void acceptsPasswordOf72Bytes() {
+    void validate_whenPasswordIs72Bytes_returnsNoViolations() {
         assertThat(isValidPassword("Aa1!" + "a".repeat(68))).isTrue();
     }
 
     @Test
-    void countsBytesInsteadOfCharacters() {
+    void validate_whenPasswordIsOver72Bytes_returnsViolations() {
         // 39 characters, but 74 bytes in UTF-8
         assertThat(isValidPassword("Aa1!" + "я".repeat(35))).isFalse();
     }

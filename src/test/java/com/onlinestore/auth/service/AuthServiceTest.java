@@ -47,7 +47,7 @@ class AuthServiceTest {
     private AuthService authService;
 
     @Test
-    void registerSavesUserAndPublishesEvent() {
+    void register_whenEmailIsNotRegistered_returnsToken() {
         when(passwordEncoder.encode(PASSWORD)).thenReturn("hash");
         when(userRepository.save(any())).thenAnswer(call -> call.getArgument(0));
         when(jwtService.generateToken(any())).thenReturn("jwt");
@@ -66,7 +66,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void registerRejectsExistingEmail() {
+    void register_whenEmailAlreadyExists_throwsEmailAlreadyExistsException() {
         when(userRepository.existsByEmail(EMAIL)).thenReturn(true);
         RegisterDtoRequest request = new RegisterDtoRequest(EMAIL, PASSWORD);
 
@@ -76,7 +76,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void registerRejectsConcurrentDuplicate() {
+    void register_whenUniqueConstraintIsViolated_throwsEmailAlreadyExistsException() {
         when(userRepository.save(any()))
                 .thenThrow(new DataIntegrityViolationException("duplicate"));
         RegisterDtoRequest request = new RegisterDtoRequest(EMAIL, PASSWORD);
@@ -87,7 +87,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void loginReturnsToken() {
+    void login_whenCredentialsAreValid_returnsToken() {
         UserEntity user = user("hash");
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(PASSWORD, "hash")).thenReturn(true);
@@ -100,7 +100,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void loginRejectsWrongPassword() {
+    void login_whenPasswordIsWrong_throwsInvalidCredentialsException() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user("hash")));
         LoginDtoRequest request = new LoginDtoRequest(EMAIL, PASSWORD);
 
@@ -109,7 +109,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void loginRejectsUnknownEmail() {
+    void login_whenEmailIsNotRegistered_throwsInvalidCredentialsException() {
         LoginDtoRequest request = new LoginDtoRequest(EMAIL, PASSWORD);
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> authService.login(request))
@@ -117,7 +117,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void googleLoginReturnsExistingUser() {
+    void findOrRegisterOauth2User_whenUserExists_returnsExistingUser() {
         UserEntity user = user(null);
         when(userRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, "google-id"))
                 .thenReturn(Optional.of(user));
@@ -127,7 +127,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void googleLoginRegistersNewUser() {
+    void findOrRegisterOauth2User_whenUserDoesNotExist_returnsNewUser() {
         when(userRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
         UserEntity user = authService.findOrRegisterOauth2User("User@Example.com", "google-id");
@@ -139,7 +139,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void googleLoginDoesNotTakeOverLocalAccount() {
+    void findOrRegisterOauth2User_whenEmailIsTaken_throwsEmailAlreadyExistsException() {
         when(userRepository.existsByEmail(EMAIL)).thenReturn(true);
 
         assertThatThrownBy(() -> authService.findOrRegisterOauth2User(EMAIL, "google-id"))

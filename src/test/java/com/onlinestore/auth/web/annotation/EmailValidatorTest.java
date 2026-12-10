@@ -23,13 +23,13 @@ public class EmailValidatorTest {
     @ParameterizedTest
     @FieldSource("BAD_EMAIL")
     @NullAndEmptySource
-    void rejectBadEmail(String email) {
+    void isValid_whenEmailIsInvalid_returnsFalse(String email) {
         assertThat(emailValidator.isValid(email, null)).isFalse();
     }
 
     @ParameterizedTest
     @FieldSource("GOOD_EMAIL")
-    void acceptGoodEmail(String email) {
+    void isValid_whenEmailIsValid_returnsTrue(String email) {
         assertThat(emailValidator.isValid(email, null)).isTrue();
     }
 }

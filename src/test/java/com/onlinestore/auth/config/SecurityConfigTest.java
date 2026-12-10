@@ -37,7 +37,7 @@ class SecurityConfigTest {
     private Oauth2LoginSuccessHandler successHandler;
 
     @Test
-    void authEndpointsArePublicAndNeedNoCsrfToken() throws Exception {
+    void login_whenRequestHasNoJwtAndNoCsrfToken_returnsOk() throws Exception {
         when(authService.login(new LoginDtoRequest("user@example.com", "password123")))
                 .thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
 
@@ -48,20 +48,20 @@ class SecurityConfigTest {
     }
 
     @Test
-    void otherEndpointsReturnUnauthorized() throws Exception {
+    void protectedEndpoint_whenRequestHasNoJwt_returnsUnauthorized() throws Exception {
         mockMvc.perform(get("/users/me"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void googleLoginRedirectsToGoogle() throws Exception {
+    void oauth2Authorization_whenProviderIsGoogle_returnsRedirectToGoogle() throws Exception {
         mockMvc.perform(get("/oauth2/authorization/google"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("https://accounts.google.com/**"));
     }
 
     @Test
-    void failedGoogleLoginReturnsUnauthorized() throws Exception {
+    void oauth2Callback_whenCodeIsInvalid_returnsUnauthorized() throws Exception {
         mockMvc.perform(get("/login/oauth2/code/google")
                         .param("code", "code")
                         .param("state", "state"))

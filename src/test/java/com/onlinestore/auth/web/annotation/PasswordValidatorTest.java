@@ -22,13 +22,13 @@ public class PasswordValidatorTest {
     @ParameterizedTest
     @FieldSource("BAD_PASSWORD")
     @NullAndEmptySource
-    void rejectBadPassword(String password) {
+    void isValid_whenPasswordIsInvalid_returnsFalse(String password) {
         assertThat(passwordValidator.isValid(password, null)).isFalse();
     }
 
     @ParameterizedTest
     @FieldSource("GOOD_PASSWORD")
-    void acceptGoodPassword(String password) {
+    void isValid_whenPasswordIsValid_returnsTrue(String password) {
         assertThat(passwordValidator.isValid(password, null)).isTrue();
     }
 

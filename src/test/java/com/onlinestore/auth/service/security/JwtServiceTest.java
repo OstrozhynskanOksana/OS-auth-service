@@ -21,7 +21,7 @@ class JwtServiceTest {
     private static final String SECRET = Encoders.BASE64.encode(KEY_BYTES);
 
     @Test
-    void tokenContainsUserClaims() {
+    void generateToken_whenUserIsGiven_returnsTokenWithUserClaims() {
         String token = new JwtService(SECRET, 3_600_000).generateToken(user());
 
         Claims claims = parse(token);

@@ -40,7 +40,7 @@ class AuthControllerTest {
     }
 
     @Test
-    void registerReturnsCreated() throws Exception {
+    void register_whenRequestIsValid_returnsCreatedWithToken() throws Exception {
         when(authService.register(new RegisterDtoRequest("user@example.com", "Password123!")))
                 .thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
 
@@ -51,7 +51,7 @@ class AuthControllerTest {
     }
 
     @Test
-    void registerReturnsConflictForExistingEmail() throws Exception {
+    void register_whenEmailAlreadyExists_returnsConflict() throws Exception {
         when(authService.register(new RegisterDtoRequest("user@example.com", "Password123!")))
                 .thenThrow(new EmailAlreadyExistsException());
 
@@ -61,14 +61,14 @@ class AuthControllerTest {
     }
 
     @Test
-    void registerReturnsBadRequestForInvalidBody() throws Exception {
+    void register_whenEmailIsInvalid_returnsBadRequest() throws Exception {
         send("/auth/register", "{\"email\":\"wrong\",\"password\":\"Password123!\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("email: Email is not valid"));
     }
 
     @Test
-    void loginReturnsToken() throws Exception {
+    void login_whenCredentialsAreValid_returnsOkWithToken() throws Exception {
         when(authService.login(new LoginDtoRequest("user@example.com", "Password123!")))
                 .thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
 
@@ -78,7 +78,7 @@ class AuthControllerTest {
     }
 
     @Test
-    void loginReturnsUnauthorizedForBadCredentials() throws Exception {
+    void login_whenCredentialsAreInvalid_returnsUnauthorized() throws Exception {
         when(authService.login(new LoginDtoRequest("user@example.com", "Password123!")))
                 .thenThrow(new InvalidCredentialsException());
 
@@ -88,7 +88,7 @@ class AuthControllerTest {
     }
 
     @Test
-    void malformedJsonReturnsBadRequest() throws Exception {
+    void login_whenJsonIsMalformed_returnsBadRequest() throws Exception {
         send("/auth/login", "{bad")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value("400 BAD_REQUEST"));
