@@ -1,8 +1,10 @@
 package com.onlinestore.auth.service.exceptions;
 
-public class EmailAlreadyExistsException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class EmailAlreadyExistsException extends BaseException {
 
     public EmailAlreadyExistsException(String email) {
-        super("User with email " + email + " already exists");
+        super("User with email " + email + " already exists", HttpStatus.CONFLICT);
     }
 }

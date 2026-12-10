@@ -1,7 +1,6 @@
 package com.onlinestore.auth.web;
 
-import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
-import com.onlinestore.auth.service.exceptions.InvalidCredentialsException;
+import com.onlinestore.auth.service.exceptions.BaseException;
 import com.onlinestore.auth.web.dto.ErrorResponse;
 import java.time.Instant;
 import java.util.stream.Collectors;
@@ -19,19 +18,20 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(EmailAlreadyExistsException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(BaseException.class)
     @ResponseBody
-    public ErrorResponse handleEmailExists(EmailAlreadyExistsException exception) {
-        return build(HttpStatus.CONFLICT, exception.getMessage());
+    public ResponseEntity<ErrorResponse> ourOwnExceptionHandler(BaseException exception) {
+        HttpStatus status = exception.getStatus();
+        ErrorResponse body = build(status, exception.getMessage());
+        return ResponseEntity.status(status).body(body);
     }
 
-    @ExceptionHandler(InvalidCredentialsException.class)
-    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ResponseBody
-    public ErrorResponse handleInvalidCredentials(
-            InvalidCredentialsException exception) {
-        return build(HttpStatus.UNAUTHORIZED, exception.getMessage());
+    public ErrorResponse otherExceptionHandler(Exception exception) {
+        log.error("Internal server error: {}", exception.getMessage());
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, exception.getMessage());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

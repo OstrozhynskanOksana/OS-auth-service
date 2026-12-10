@@ -1,8 +1,9 @@
 package com.onlinestore.auth.service.exceptions;
 
-public class InvalidCredentialsException extends RuntimeException {
+import org.springframework.http.HttpStatus;
 
+public class InvalidCredentialsException extends BaseException {
     public InvalidCredentialsException() {
-        super("Invalid email or password");
+        super("Invalid email or password", HttpStatus.UNAUTHORIZED);
     }
 }
