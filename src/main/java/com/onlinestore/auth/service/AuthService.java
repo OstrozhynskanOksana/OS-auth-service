@@ -64,7 +64,21 @@ public class AuthService {
     @Transactional
     public UserEntity findOrRegisterOauth2User(String email, String providerId) {
         return userRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, providerId)
+                .map(user -> syncEmail(user, normalizeEmail(email)))
                 .orElseGet(() -> registerOauth2User(email, providerId));
+    }
+
+    private UserEntity syncEmail(UserEntity user, String email) {
+        if (user.getEmail().equals(email)) {
+            return user;
+        }
+        if (userRepository.existsByEmail(email)) {
+            log.warn("OAuth2 email change rejected, email already taken: userId={}", user.getId());
+            throw new EmailAlreadyExistsException();
+        }
+        log.info("OAuth2 user email changed: userId={}", user.getId());
+        user.setEmail(email);
+        return user;
     }
 
     private UserEntity registerOauth2User(String email, String providerId) {
