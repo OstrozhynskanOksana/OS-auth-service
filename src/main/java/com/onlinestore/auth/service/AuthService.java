@@ -13,6 +13,7 @@ import com.onlinestore.auth.web.dto.AuthDtoResponse;
 import com.onlinestore.auth.web.dto.LoginDtoRequest;
 import com.onlinestore.auth.web.dto.RegisterDtoRequest;
 import java.util.Locale;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -66,6 +67,11 @@ public class AuthService {
         return userRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, providerId)
                 .map(user -> syncEmail(user, normalizeEmail(email)))
                 .orElseGet(() -> registerOauth2User(email, providerId));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<UserEntity> findOauth2User(String providerId) {
+        return userRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, providerId);
     }
 
     private UserEntity syncEmail(UserEntity user, String email) {

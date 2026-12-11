@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -41,23 +42,30 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
             return;
         }
 
+        UserEntity user;
         try {
-            UserEntity user = authService.findOrRegisterOauth2User(email, oauth2User.getName());
-            final String jwt = jwtService.generateToken(user);
-            HttpSession session = request.getSession(false);
-            if (session != null) {
-                session.invalidate();
-            }
-            log.info("OAuth2 login succeeded: userId={}", user.getId());
-
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            jsonMapper.writeValue(
-                    response.getOutputStream(),
-                    new AuthDtoResponse(user.getEmail(), jwt));
+            user = authService.findOrRegisterOauth2User(email, oauth2User.getName());
         } catch (EmailAlreadyExistsException exception) {
-            log.warn("OAuth2 login rejected: email already registered with another provider, "
-                    + "providerId={}", oauth2User.getName());
-            response.sendError(HttpServletResponse.SC_CONFLICT);
+            Optional<UserEntity> existing = authService.findOauth2User(oauth2User.getName());
+            if (existing.isEmpty()) {
+                log.warn("OAuth2 login rejected, email already registered with another provider: "
+                        + "providerId={}", oauth2User.getName());
+                response.sendError(HttpServletResponse.SC_CONFLICT);
+                return;
+            }
+            user = existing.get();
         }
+
+        final String jwt = jwtService.generateToken(user);
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        log.info("OAuth2 login succeeded: userId={}", user.getId());
+
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        jsonMapper.writeValue(
+                response.getOutputStream(),
+                new AuthDtoResponse(user.getEmail(), jwt));
     }
 }
