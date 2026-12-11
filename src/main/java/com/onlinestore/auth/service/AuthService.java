@@ -1,9 +1,10 @@
 package com.onlinestore.auth.service;
 
-import com.onlinestore.auth.data.OutboxEventRepository;
 import com.onlinestore.auth.data.UserRepository;
 import com.onlinestore.auth.data.entity.AuthProvider;
 import com.onlinestore.auth.data.entity.UserEntity;
+import com.onlinestore.auth.service.event.OutboxEventEntity;
+import com.onlinestore.auth.service.event.OutboxEventRepository;
 import com.onlinestore.auth.service.event.UserRegisteredEvent;
 import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
 import com.onlinestore.auth.service.exceptions.InvalidCredentialsException;
@@ -14,11 +15,11 @@ import com.onlinestore.auth.web.dto.RegisterDtoRequest;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Service
@@ -28,8 +29,8 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final ApplicationEventPublisher eventPublisher;
     private final OutboxEventRepository outboxEventRepository;
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public AuthDtoResponse register(RegisterDtoRequest request) {
@@ -84,11 +85,17 @@ public class AuthService {
 
         try {
             UserEntity saved = userRepository.save(entity);
-            eventPublisher.publishEvent(new UserRegisteredEvent(
+            OutboxEventEntity event = new OutboxEventEntity();
+            UserRegisteredEvent userRegisteredEvent = new UserRegisteredEvent(
                     saved.getId(),
                     saved.getEmail(),
                     saved.getProvider(),
-                    saved.getCreatedAt()));
+                    saved.getCreatedAt()
+            );
+            event.setMessageKey(String.valueOf(saved.getId()));
+            event.setPayload(objectMapper.writeValueAsString(userRegisteredEvent));
+            outboxEventRepository.save(event);
+
             log.info("User registered: userId={}, provider={}",
                     saved.getId(), saved.getProvider());
             return saved;

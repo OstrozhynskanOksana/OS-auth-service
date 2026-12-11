@@ -11,7 +11,8 @@ import com.onlinestore.auth.data.UserRepository;
 import com.onlinestore.auth.data.entity.AuthProvider;
 import com.onlinestore.auth.data.entity.Role;
 import com.onlinestore.auth.data.entity.UserEntity;
-import com.onlinestore.auth.service.event.UserRegisteredEvent;
+import com.onlinestore.auth.service.event.OutboxEventEntity;
+import com.onlinestore.auth.service.event.OutboxEventRepository;
 import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
 import com.onlinestore.auth.service.exceptions.InvalidCredentialsException;
 import com.onlinestore.auth.service.security.JwtService;
@@ -24,16 +25,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import tools.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
     private static final String EMAIL = "user@example.com";
     private static final String PASSWORD = "password123";
+    private static final long USER_ID = 42L;
 
     @Mock
     private UserRepository userRepository;
@@ -42,14 +45,16 @@ class AuthServiceTest {
     @Mock
     private JwtService jwtService;
     @Mock
-    private ApplicationEventPublisher eventPublisher;
+    private OutboxEventRepository outboxEventRepository;
+    @Spy
+    private ObjectMapper objectMapper = new ObjectMapper();
     @InjectMocks
     private AuthService authService;
 
     @Test
     void register_whenEmailIsNotRegistered_returnsToken() {
         when(passwordEncoder.encode(PASSWORD)).thenReturn("hash");
-        when(userRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(userRepository.save(any())).thenAnswer(call -> withId(call.getArgument(0)));
         when(jwtService.generateToken(any())).thenReturn("jwt");
 
         AuthDtoResponse response =
@@ -62,7 +67,7 @@ class AuthServiceTest {
         assertThat(saved.getValue().getPassword()).isEqualTo("hash");
         assertThat(saved.getValue().getRole()).isEqualTo(Role.USER);
         assertThat(saved.getValue().getProvider()).isEqualTo(AuthProvider.LOCAL);
-        verify(eventPublisher).publishEvent(any(UserRegisteredEvent.class));
+        assertUserRegisteredEventSaved();
     }
 
     @Test
@@ -83,7 +88,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.register(request))
                 .isInstanceOf(EmailAlreadyExistsException.class);
-        verify(eventPublisher, never()).publishEvent(any(UserRegisteredEvent.class));
+        verify(outboxEventRepository, never()).save(any());
     }
 
     @Test
@@ -128,14 +133,14 @@ class AuthServiceTest {
 
     @Test
     void findOrRegisterOauth2User_whenUserDoesNotExist_returnsNewUser() {
-        when(userRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(userRepository.save(any())).thenAnswer(call -> withId(call.getArgument(0)));
 
         UserEntity user = authService.findOrRegisterOauth2User("User@Example.com", "google-id");
 
         assertThat(user.getEmail()).isEqualTo(EMAIL);
         assertThat(user.getProvider()).isEqualTo(AuthProvider.GOOGLE);
         assertThat(user.getProviderId()).isEqualTo("google-id");
-        verify(eventPublisher).publishEvent(any(UserRegisteredEvent.class));
+        assertUserRegisteredEventSaved();
     }
 
     @Test
@@ -144,6 +149,20 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.findOrRegisterOauth2User(EMAIL, "google-id"))
                 .isInstanceOf(EmailAlreadyExistsException.class);
+    }
+
+    private void assertUserRegisteredEventSaved() {
+        ArgumentCaptor<OutboxEventEntity> event = ArgumentCaptor.forClass(OutboxEventEntity.class);
+        verify(outboxEventRepository).save(event.capture());
+        assertThat(event.getValue().getMessageKey()).isEqualTo(String.valueOf(USER_ID));
+        assertThat(event.getValue().getPayload())
+                .contains("\"userId\":" + USER_ID)
+                .contains(EMAIL);
+    }
+
+    private static UserEntity withId(UserEntity user) {
+        user.setId(USER_ID);
+        return user;
     }
 
     private static UserEntity user(String password) {

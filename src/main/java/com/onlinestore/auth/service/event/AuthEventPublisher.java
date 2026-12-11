@@ -1,10 +1,14 @@
 package com.onlinestore.auth.service.event;
 
+import jakarta.transaction.Transactional;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 @Slf4j
 @Component
@@ -13,24 +17,30 @@ public class AuthEventPublisher {
 
     private static final String USER_REGISTERED_TOPIC = "user-registered";
 
-    private final KafkaTemplate<String, UserRegisteredEvent> kafkaTemplate;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final OutboxEventRepository outboxEventRepository;
 
-    @TransactionalEventListener
-    public void publishUserRegistered(UserRegisteredEvent event) {
-        try {
-            kafkaTemplate.send(USER_REGISTERED_TOPIC, String.valueOf(event.userId()), event)
-                    .whenComplete((result, exception) -> {
-                        if (exception != null) {
-                            log.error("Failed to publish UserRegisteredEvent for userId={}",
-                                    event.userId(), exception);
-                        } else {
-                            log.debug("Published UserRegisteredEvent for userId={}",
-                                    event.userId());
-                        }
-                    });
-        } catch (RuntimeException runtimeException) {
-            log.error("Failed to publish UserRegisteredEvent for userId={}",
-                    event.userId(), runtimeException);
+    @Transactional
+    public void publishUserRegistered() {
+        List<OutboxEventEntity> events = outboxEventRepository.findAll();
+
+        for (OutboxEventEntity event : events) {
+            try {
+                kafkaTemplate.send(USER_REGISTERED_TOPIC, event.getMessageKey(), event.getPayload())
+                        .get(30, TimeUnit.SECONDS);
+                outboxEventRepository.delete(event);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (ExecutionException | TimeoutException exception) {
+                event.setAttempts(event.getAttempts() + 1);
+                log.error("Failed to publish outbox event id={}, attempt={}",
+                        event.getId(), event.getAttempts(), exception);
+            }
+
+
         }
+
+
     }
 }
