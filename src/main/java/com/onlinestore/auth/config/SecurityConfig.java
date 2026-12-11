@@ -1,5 +1,6 @@
 package com.onlinestore.auth.config;
 
+import com.onlinestore.auth.service.security.CookieAuthorizationRequestRepository;
 import com.onlinestore.auth.service.security.Oauth2LoginSuccessHandler;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +22,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,
-            Oauth2LoginSuccessHandler successHandler) throws Exception {
+            Oauth2LoginSuccessHandler successHandler,
+            CookieAuthorizationRequestRepository cookieAuthorizationRequestRepository)
+            throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session
@@ -33,6 +36,9 @@ public class SecurityConfig {
                 .exceptionHandling(handling -> handling.authenticationEntryPoint(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .oauth2Login(oauth -> oauth
+                        .authorizationEndpoint(endpoint -> endpoint
+                                .authorizationRequestRepository(
+                                        cookieAuthorizationRequestRepository))
                         .successHandler(successHandler)
                         .failureHandler((request, response, exception) -> {
                             log.warn("OAuth2 login failed: {}", exception.getMessage());

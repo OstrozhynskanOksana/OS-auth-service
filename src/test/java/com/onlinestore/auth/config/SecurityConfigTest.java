@@ -1,6 +1,5 @@
 package com.onlinestore.auth.config;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.onlinestore.auth.service.AuthService;
+import com.onlinestore.auth.service.security.CookieAuthorizationRequestRepository;
 import com.onlinestore.auth.service.security.Oauth2LoginSuccessHandler;
 import com.onlinestore.auth.web.AuthController;
 import com.onlinestore.auth.web.dto.AuthDtoResponse;
@@ -22,10 +22,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(AuthController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, CookieAuthorizationRequestRepository.class})
 @TestPropertySource(properties = {
     "spring.security.oauth2.client.registration.google.client-id=test-client-id",
-    "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"
+    "spring.security.oauth2.client.registration.google.client-secret=test-client-secret",
+    "jwt.secret=dGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQ="
 })
 class SecurityConfigTest {
 

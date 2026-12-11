@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import tools.jackson.databind.json.JsonMapper;
@@ -29,6 +30,8 @@ class Oauth2LoginSuccessHandlerTest {
     private AuthService authService;
     @Mock
     private JwtService jwtService;
+
+    private final MockHttpServletRequest request = new MockHttpServletRequest();
 
     @Test
     void onAuthenticationSuccess_whenEmailIsVerified_returnsOkWithToken() throws IOException {
@@ -58,6 +61,17 @@ class Oauth2LoginSuccessHandlerTest {
         assertThat(login(true).getStatus()).isEqualTo(409);
     }
 
+    @Test
+    void onAuthenticationSuccess_whenSessionExists_invalidatesSession() throws IOException {
+        MockHttpSession session = new MockHttpSession();
+        request.setSession(session);
+        when(authService.findOrRegisterOauth2User(EMAIL, "google-id")).thenReturn(new UserEntity());
+
+        login(true);
+
+        assertThat(session.isInvalid()).isTrue();
+    }
+
     private MockHttpServletResponse login(boolean emailVerified) throws IOException {
         DefaultOAuth2User principal = new DefaultOAuth2User(
                 List.of(),
@@ -67,7 +81,7 @@ class Oauth2LoginSuccessHandlerTest {
 
         new Oauth2LoginSuccessHandler(authService, jwtService, new JsonMapper())
                 .onAuthenticationSuccess(
-                        new MockHttpServletRequest(),
+                        request,
                         response,
                         new TestingAuthenticationToken(principal, null));
 

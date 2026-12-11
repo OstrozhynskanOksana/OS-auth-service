@@ -6,6 +6,7 @@ import com.onlinestore.auth.service.exceptions.EmailAlreadyExistsException;
 import com.onlinestore.auth.web.dto.AuthDtoResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +43,11 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         try {
             UserEntity user = authService.findOrRegisterOauth2User(email, oauth2User.getName());
-            String jwt = jwtService.generateToken(user);
+            final String jwt = jwtService.generateToken(user);
+            HttpSession session = request.getSession(false);
+            if (session != null) {
+                session.invalidate();
+            }
             log.info("OAuth2 login succeeded: userId={}", user.getId());
 
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
